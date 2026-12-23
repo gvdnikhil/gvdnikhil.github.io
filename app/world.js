@@ -204,7 +204,11 @@ export function createWorld(canvas,signs,on){
   const ce=Math.cos(view.el);cam.position.set(view.tx+Math.sin(view.az)*ce*view.dist,view.ty+Math.sin(view.el)*view.dist,view.tz+Math.cos(view.az)*ce*view.dist);cam.lookAt(view.tx,view.ty,view.tz);cam.setViewOffset(W,H,view.ox,view.oy,W,H);cam.updateMatrixWorld();
   scene.fog.near=view.dist+45;scene.fog.far=view.dist+190}
  sway(0);ticks.forEach(f=>f(1));
- function frame(now){raf=requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;step(dt);gl.render(scene,cam);placeSigns()}
+ let slow=0,ratio=gl.getPixelRatio();
+ function frame(now){raf=requestAnimationFrame(frame);
+  // step quality down on devices that cannot keep up
+  const ms=now-last;if(ms<250){slow=ms>30?slow+1:Math.max(0,slow-1);if(slow>75&&ratio>.7){slow=0;ratio*=.8;gl.setPixelRatio(ratio);if(ratio<1&&gl.shadowMap.enabled){gl.shadowMap.autoUpdate=false}}}
+  const dt=clamp((now-last)/1000,0,.05);last=now;step(dt);gl.render(scene,cam);placeSigns()}
  raf=requestAnimationFrame(frame);
  return{drive,honk,setTime,overview,stick:(x,y)=>{stick.x=x;stick.y=y;if(x||y)take()},rebuild:()=>{rebuild=1},open:()=>roads.forEach((r,i)=>r.shut&&toggle(i,false)),panel:p=>{panel=p;if(p)want.dist=wide?30:44},
   isOpen:()=>roads.every(r=>!r.shut),test:{step:(s)=>{for(let i=0;i<s*30;i++)step(1/30);gl.render(scene,cam);placeSigns()},bus,blocks,toggle,pause:()=>cancelAnimationFrame(raf)},
