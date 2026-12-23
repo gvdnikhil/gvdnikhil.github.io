@@ -1,0 +1,2 @@
+# GitHub Pages: keep repository-only files out of the published site.
+exclude: [archive, tests, node_modules, package.json, package-lock.json, README.md]
