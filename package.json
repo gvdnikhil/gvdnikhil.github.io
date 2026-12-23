@@ -1,0 +1,11 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/smoke.mjs",
+    "resume": "node tests/resume.mjs"
+  },
+  "devDependencies": { "playwright": "1.66.1" }
+}
